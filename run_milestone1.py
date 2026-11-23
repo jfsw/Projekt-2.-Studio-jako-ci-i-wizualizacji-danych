@@ -3,7 +3,7 @@ from src.session import DataSession
 
 if __name__ == "__main__":
     # 1 Load dataset
-    file_path = Path("data/raw_housing.csv")
+    file_path = Path("data/california_housing_projekt2.csv")
     print(f"Wczytywanie pliku: {file_path}")
     
     session = DataSession.from_csv(file_path)

@@ -1,46 +1,47 @@
-# Projekt 2: Studio jakości i wizualizacji danych (Milestone 1)
+# Projekt 2: Studio jakości i wizualizacji danych (kamień milowy 2)
 
 ## Cel projektu
 
-Zaprojektowanie i wdrożenie aplikacji do wczytywania, profilowania, diagnozy i czyszczenia danych (wersja dla kamienia milowego 1 – Lab 6)[cite: 1, 2]. Aplikacja pozwala użytkownikowi śledzić wszystkie operacje modyfikujące zbiór danych za pomocą wbudowanego dziennika zmian (audit log)[cite: 2].
+Rozwinięcie aplikacji z kamienia milowego 1 o moduł wizualizacji danych oraz analizę korelacji przed i po czyszczeniu danych (Lab 7)[cite: 8, 9]. Wykresy są budowane na podstawie parametrów i zwracają obiekty `Figure` z biblioteki `Matplotlib`, co pozwala zarówno zapisywać je do plików, jak i osadzić w interfejsie `Tkinter` w kolejnych etapach[cite: 9, 12, 13].
 
-## Wymagania funkcjonalne (Milestone 1)
+## Obsługiwane funkcje (kamień milowy 1 + 2)
 
-- **Wczytywanie danych:** Obsługa plików CSV z automatycznym wykrywaniem separatorów (m.in. przecinek i średnik)[cite: 2, 5].
-- **Profil danych:** Analiza liczby rekordów, kolumn, typów danych, statystyk opisowych, liczby i procentu braków, pełnych duplikatów oraz unikalnych wartości[cite: 2, 5].
-- **Reguły jakości i czyszczenie:**
-  - Usuwanie pełnych duplikatów[cite: 2, 5].
-  - Strategie radzenia sobie z wartościami brakującymi (np. imputacja medianą, usuwanie)[cite: 2].
-  - Wykrywanie i obsługa wartości spoza zakresu oraz wartości odstających (IQR)[cite: 2, 5].
-- **Ślad zmian (Audit Log):** Rejestrowanie każdej operacji zmieniającej zbiór danych oraz możliwość resetu do stanu surowego[cite: 2, 5].
-- **Eksport:** Zapis oczyszczonego zbioru do pliku `cleaned.csv`[cite: 2].
+- **Wczytywanie i profil danych:** Wczytywanie plików CSV (w tym z różnymi separatorami) oraz profilowanie kolumn (typy, braki, duplikaty, unikalność, statystyki)[cite: 9, 10, 12].
+- **Czyszczenie i ślad zmian:** Usuwanie duplikatów, obsługa braków danych, reguły jakości/zakresów, dziennik zmian (`audit_log`) oraz reset do danych surowych[cite: 9, 10, 12].
+- **Wizualizacje (`Matplotlib` i `Seaborn`):**
+  - Histogram (`histogram_figure`)[cite: 9, 13]
+  - Wykres punktowy (`scatter_figure`)
+  - Wykres pudełkowy (`boxplot_figure`)[cite: 9]
+  - Wykres słupkowy (`barplot_figure`)[cite: 9]
+- **Walidacja typów kolumn:** Sprawdzanie poprawności i zmienności kolumn przed budową wykresu (zwracanie czytelnych błędów przy niepoprawnym doborze kolumn)[cite: 9, 10, 11].
+- **Analiza korelacji:** Obliczanie macierzy korelacji dla danych przed i po czyszczeniu (z zachowaniem zasady, że korelacja nie oznacza przyczynowości)[cite: 9, 11].
 
-## Wymagania systemowe i instalacja
+## Wymagania i instalacja
 
-Aby zainstalować wymagane zależności, uruchom:
-
-```bash
- pip install -r requirements.txt
-```
-
-## Uruchomienie
-
-Wygenerowanie źródłowego raw_housing.csv
+Wymagany jest Python 3.11+ oraz biblioteki wymienione w pliku requirements.txt (pandas, numpy, matplotlib, seaborn, pytest):
 
 ```bash
- python create_dataset.py
+
+pip install -r requirements.txt
 ```
 
-Uruchomienie skryptu czyszczącego i profilującego:
+## Uruchomienie (kamień milowy 2)
+
+- 1. Wygeneruj wykresy porównawcze (before / after) oraz wypisz macierze korelacji w konsoli:
 
 ```bash
-python run_milestone1.py
+
+python run_milestone2.py
 ```
 
-Uruchomienie testów jednostkowych:
+- 2. Sprawdź wygenerowane pliki graficzne w katalogu outputs/lab7/.
+- 3. Uruchom testy jednostkowe:
 
 ```bash
-    python -m pytest
+
+python -m pytest -v
 ```
 
-## Autor: Mykhailo Libet
+## Autorzy
+
+Mykhailo Libet

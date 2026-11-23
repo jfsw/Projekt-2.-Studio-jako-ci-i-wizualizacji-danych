@@ -26,7 +26,7 @@ df.loc[1, 'HouseAge'] = 500.0  # Unrealistic house age
 # 5. Save to your data directory
 import os
 os.makedirs("data", exist_ok=True)
-output_path = "data/raw_housing.csv"
+output_path = "data/california_housing_projekt2.csv"
 df.to_csv(output_path, index=False)
 
 print(f"Wygenerowano lokalny zbiór testowy w: {output_path}")
