@@ -27,15 +27,15 @@ pip install -r requirements.txt
 
 ## Uruchomienie (kamień milowy 2)
 
-- 1. Wygeneruj wykresy porównawcze (before / after) oraz wypisz macierze korelacji w konsoli:
+1. Wygeneruj wykresy porównawcze (before / after) oraz wypisz macierze korelacji w konsoli:
 
 ```bash
 
 python run_milestone2.py
 ```
 
-- 2. Sprawdź wygenerowane pliki graficzne w katalogu outputs/lab7/.
-- 3. Uruchom testy jednostkowe:
+2. Sprawdź wygenerowane pliki graficzne w katalogu outputs/lab7/.
+3. Uruchom testy jednostkowe:
 
 ```bash
 
