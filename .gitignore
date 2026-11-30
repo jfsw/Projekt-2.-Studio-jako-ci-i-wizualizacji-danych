@@ -1,0 +1,17 @@
+# Virtual environments
+.venv/
+venv/
+env/
+sklearn-env/
+
+# Python caches & build artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+
+
+outputs/

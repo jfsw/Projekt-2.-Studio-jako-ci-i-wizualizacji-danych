@@ -1,20 +1,20 @@
-# Projekt 2: Studio jakości i wizualizacji danych (kamień milowy 2)
+# Projekt 2: Studio jakości i wizualizacji danych (kamień milowy 3)
 
-## Cel projektu
+### Cel projektu
 
-Rozwinięcie aplikacji z kamienia milowego 1 o moduł wizualizacji danych oraz analizę korelacji przed i po czyszczeniu danych (Lab 7)[cite: 8, 9]. Wykresy są budowane na podstawie parametrów i zwracają obiekty `Figure` z biblioteki `Matplotlib`, co pozwala zarówno zapisywać je do plików, jak i osadzić w interfejsie `Tkinter` w kolejnych etapach[cite: 9, 12, 13].
+Rozbudowa aplikacji o graficzny interfejs użytkownika (`Tkinter`/`ttk`) zintegrowany z modelem sesji danych (`DataSession`) oraz modułem wizualizacji (`Matplotlib` / `Seaborn`)[cite: 2, 5]. Aplikacja umożliwia wczytywanie plików CSV, przeglądanie profilu danych i dziennika zmian, wykonywanie operacji czyszczenia, resetowanie stanu do danych surowych oraz dynamiczny dobór kolumn i podgląd wykresów bezpośrednio w oknie programu[cite: 2, 5, 6].
 
-## Obsługiwane funkcje (kamień milowy 1 + 2)
+## Obsługiwane funkcje (kamień milowy 3)
 
-- **Wczytywanie i profil danych:** Wczytywanie plików CSV (w tym z różnymi separatorami) oraz profilowanie kolumn (typy, braki, duplikaty, unikalność, statystyki)[cite: 9, 10, 12].
-- **Czyszczenie i ślad zmian:** Usuwanie duplikatów, obsługa braków danych, reguły jakości/zakresów, dziennik zmian (`audit_log`) oraz reset do danych surowych[cite: 9, 10, 12].
-- **Wizualizacje (`Matplotlib` i `Seaborn`):**
-  - Histogram (`histogram_figure`)[cite: 9, 13]
-  - Wykres punktowy (`scatter_figure`)
-  - Wykres pudełkowy (`boxplot_figure`)[cite: 9]
-  - Wykres słupkowy (`barplot_figure`)[cite: 9]
-- **Walidacja typów kolumn:** Sprawdzanie poprawności i zmienności kolumn przed budową wykresu (zwracanie czytelnych błędów przy niepoprawnym doborze kolumn)[cite: 9, 10, 11].
-- **Analiza korelacji:** Obliczanie macierzy korelacji dla danych przed i po czyszczeniu (z zachowaniem zasady, że korelacja nie oznacza przyczynowości)[cite: 9, 11].
+- **Wczytywanie i odporność na błędy:** Wybór pliku CSV w oknie dialogowym, automatyczne rozpoznawanie separatorów (m.in. przecinek i średnik) oraz bezpieczna obsługa błędnych lub pustych plików (komunikat błędu bez zamykania aplikacji)[cite: 2, 5].
+- **Zarządzanie stanem sesji:** Stan przechowywany w obiekcie `DataSession` oddzielonym od warstwy GUI (brak ukrytych zmiennych globalnych), z możliwością powrotu do danych surowych bez ponownego uruchamiania programu[cite: 2, 4, 5].
+- **Profil danych i ślad zmian:** Podgląd liczby rekordów i kolumn, typów danych, braków (liczba i procent), unikalnych wartości oraz dziennika wykonanych operacji (`audit_log`)[cite: 2, 5].
+- **Czyszczenie danych:** Usuwanie pełnych duplikatów, obsługa brakujących wartości, reguły zakresu oraz detekcja wartości odstających (IQR)[cite: 2, 5].
+- **Interaktywna wizualizacja w GUI:**
+  - Obsługa czterech typów wykresów: histogram, wykres punktowy (scatter), wykres pudełkowy (box plot) oraz wykres słupkowy (bar plot).
+  - Dynamiczne odświeżanie list wyboru kolumn po zmianie zbioru danych lub typu wykresu.
+  - Walidacja typów kolumn (blokowanie niepoprawnych kombinacji z czytelnym komunikatem błędu).
+  - Osadzanie wykresu w oknie przez `FigureCanvasTkAgg` z poprawnym usuwaniem poprzedniego płótna przy przerysowaniu[cite: 2, 3, 4, 6].
 
 ## Wymagania i instalacja
 
@@ -25,22 +25,29 @@ Wymagany jest Python 3.11+ oraz biblioteki wymienione w pliku requirements.txt (
 pip install -r requirements.txt
 ```
 
-## Uruchomienie (kamień milowy 2)
+## Uruchomienie (kamień milowy 3)
 
-1. Wygeneruj wykresy porównawcze (before / after) oraz wypisz macierze korelacji w konsoli:
+1. Uruchomienie aplikacji GUI:
 
 ```bash
 
-python run_milestone2.py
+python run_gui.py
 ```
 
-2. Sprawdź wygenerowane pliki graficzne w katalogu outputs/lab7/.
-3. Uruchom testy jednostkowe:
+Po uruchomieniu kliknij Wczytaj CSV, wybierz plik (np. california_housing_projekt2.csv), sprawdź profil danych, wykonaj operacje czyszczenia lub wybierz typ wykresu i kolumny, a następnie kliknij Rysuj wykres.
+
+3. Uruchomienie testów automatycznych:
 
 ```bash
 
 python -m pytest -v
 ```
+
+2. Skrypty z wcześniejszych etapów:
+
+- python run_milestone1.py — potok czyszczenia i zapis cleaned.csv.
+
+- python run_milestone2.py — generowanie wykresów porównawczych before/after oraz macierzy korelacji.
 
 ## Autorzy
 
