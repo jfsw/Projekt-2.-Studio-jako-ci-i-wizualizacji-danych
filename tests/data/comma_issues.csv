@@ -1,0 +1,6 @@
+price,rooms,zone
+10,1,north
+20,2,south
+,3,north
+20,2,south
+-5,4,east

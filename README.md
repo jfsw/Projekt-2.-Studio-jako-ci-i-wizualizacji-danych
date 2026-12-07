@@ -1,54 +1,75 @@
-# Projekt 2: Studio jakości i wizualizacji danych (kamień milowy 3)
+# Projekt 2: Studio jakości i wizualizacji danych
 
-### Cel projektu
+Desktopowa aplikacja Python/Tkinter prowadząca przez wczytanie CSV, profilowanie, czyszczenie, wizualizację i eksport. Ten opis dotyczy końcowego oddania z laboratorium 9; skrypty wcześniejszych etapów w `other/` są niezależnymi materiałami historycznymi.
 
-Rozbudowa aplikacji o graficzny interfejs użytkownika (`Tkinter`/`ttk`) zintegrowany z modelem sesji danych (`DataSession`) oraz modułem wizualizacji (`Matplotlib` / `Seaborn`)[cite: 2, 5]. Aplikacja umożliwia wczytywanie plików CSV, przeglądanie profilu danych i dziennika zmian, wykonywanie operacji czyszczenia, resetowanie stanu do danych surowych oraz dynamiczny dobór kolumn i podgląd wykresów bezpośrednio w oknie programu[cite: 2, 5, 6].
+## Wymagania
 
-## Obsługiwane funkcje (kamień milowy 3)
+- Python 3.11 lub nowszy
+- Pakiety wymienione w `requirements.txt`
+- Tkinter (dołączony do większości instalacji Pythona; w Linuksie może wymagać osobnego pakietu systemowego)
 
-- **Wczytywanie i odporność na błędy:** Wybór pliku CSV w oknie dialogowym, automatyczne rozpoznawanie separatorów (m.in. przecinek i średnik) oraz bezpieczna obsługa błędnych lub pustych plików (komunikat błędu bez zamykania aplikacji)[cite: 2, 5].
-- **Zarządzanie stanem sesji:** Stan przechowywany w obiekcie `DataSession` oddzielonym od warstwy GUI (brak ukrytych zmiennych globalnych), z możliwością powrotu do danych surowych bez ponownego uruchamiania programu[cite: 2, 4, 5].
-- **Profil danych i ślad zmian:** Podgląd liczby rekordów i kolumn, typów danych, braków (liczba i procent), unikalnych wartości oraz dziennika wykonanych operacji (`audit_log`)[cite: 2, 5].
-- **Czyszczenie danych:** Usuwanie pełnych duplikatów, obsługa brakujących wartości, reguły zakresu oraz detekcja wartości odstających (IQR)[cite: 2, 5].
-- **Interaktywna wizualizacja w GUI:**
-  - Obsługa czterech typów wykresów: histogram, wykres punktowy (scatter), wykres pudełkowy (box plot) oraz wykres słupkowy (bar plot).
-  - Dynamiczne odświeżanie list wyboru kolumn po zmianie zbioru danych lub typu wykresu.
-  - Walidacja typów kolumn (blokowanie niepoprawnych kombinacji z czytelnym komunikatem błędu).
-  - Osadzanie wykresu w oknie przez `FigureCanvasTkAgg` z poprawnym usuwaniem poprzedniego płótna przy przerysowaniu[cite: 2, 3, 4, 6].
+## Instalacja i uruchomienie
 
-## Wymagania i instalacja
-
-Wymagany jest Python 3.11+ oraz biblioteki wymienione w pliku requirements.txt (pandas, numpy, matplotlib, seaborn, pytest):
-
-```bash
-
-pip install -r requirements.txt
-```
-
-## Uruchomienie (kamień milowy 3)
-
-1. Uruchomienie aplikacji GUI:
-
-```bash
-
+```powershell
+python -m venv .venv
+.venv\Scripts\activate
+python -m pip install -r requirements.txt
 python run_gui.py
 ```
 
-Po uruchomieniu kliknij Wczytaj CSV, wybierz plik (np. california_housing_projekt2.csv), sprawdź profil danych, wykonaj operacje czyszczenia lub wybierz typ wykresu i kolumny, a następnie kliknij Rysuj wykres.
+W aplikacji wybierz **Wczytaj CSV**, wskaż plik, sprawdź profil lub podgląd danych, a następnie wykonaj wybrane operacje i wykresy. Błędy wczytywania, walidacji i zapisu są pokazywane w komunikatach GUI.
 
-3. Uruchomienie testów automatycznych:
+Do odtworzenia przykładowego wyniku Lab 9 z dołączonego zbioru referencyjnego:
 
-```bash
+```powershell
+python other/run_submission.py
+```
 
+Skrypt zapisuje `cleaned.csv`, raport operacji oraz histogram PNG i wykres punktowy PDF w `results/lab9/`. Outliery IQR są w przykładzie oznaczane i pozostawiane, nie usuwane automatycznie.
+
+## Funkcje
+
+- Wczytywanie plików CSV z autodetekcją separatora (przecinek i średnik) i obsługą popularnych kodowań; pusty lub wadliwy plik zgłasza kontrolowany błąd.
+- Profil: rozmiar, typy kolumn, statystyki opisowe, braki liczbowo i procentowo, pełne duplikaty oraz unikalność kolumn.
+- Podgląd do 100 pierwszych rekordów.
+- Czyszczenie: usuwanie pełnych duplikatów, usuwanie brakujących danych lub imputacja średnią, medianą albo najczęstszą wartością; jawne oznaczanie niepoprawnych wartości liczbowych jako braków.
+- Reguły zakresu z możliwością oznaczania albo filtrowania rekordów. Outliery wykrywane są metodą IQR; można je oznaczyć, przyciąć lub usunąć po świadomym wyborze. Każda operacja trafia do dziennika z parametrami i liczbą rekordów przed/po.
+- Reset danych do oryginalnego CSV bez ponownego uruchomienia.
+- Histogram, scatter plot, box plot i bar plot z walidacją kolumn, tytułami i opisami osi; korelacja Pearsona jest prezentowana z przypomnieniem, że korelacja nie oznacza przyczynowości.
+- Podgląd wykresu osadzony w Tkinter oraz eksport oczyszczonego CSV, raportu zmian i wykresów PNG/PDF/SVG.
+
+## Testy i przykładowe dane
+
+Uruchom testy z katalogu głównego repozytorium:
+
+```powershell
 python -m pytest -v
 ```
 
-2. Skrypty z wcześniejszych etapów:
+Trzy małe, ręcznie kontrolowane pliki wejściowe w `tests/data/`:
 
-- python run_milestone1.py — potok czyszczenia i zapis cleaned.csv.
+| Plik                  | Przypadek                                                           | Oczekiwany wynik                                                                |
+| --------------------- | ------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| `comma_issues.csv`    | separator przecinkowy, brak, pełny duplikat i wartość poza zakresem | 3 kolumny, 5 wierszy; reguła zakresu wykrywa rekord bez zmian przy akcji `flag` |
+| `semicolon_range.csv` | separator średnikowy i wartość poza zakresem                        | 3 kolumny, 4 wiersze; autodetekcja separatora działa                            |
+| `text_missing.csv`    | kategoria tekstowa z brakiem                                        | 2 kolumny, 4 wiersze; `most_frequent` uzupełnia brak kategorią `standard`       |
 
-- python run_milestone2.py — generowanie wykresów porównawczych before/after oraz macierzy korelacji.
+Testy obejmują profil i statystyki, czyszczenie, walidację, reset, cztery rodzaje wykresów, GUI (jeśli system udostępnia Tk) oraz ponowny odczyt wyeksportowanego CSV i plików PNG/PDF/SVG. Podsumowanie ostatniego uruchomienia znajduje się w `results/lab9/test_report.md`.
+
+## Przykładowe wyniki
+
+- `results/lab9/cleaned.csv` — przykładowe oczyszczone dane
+- `results/lab9/audit_report.txt` — raport zmian
+- `results/lab9/hist_MedInc.png` i `results/lab9/scatter_AveRooms_AveBedrms.pdf` — wyeksportowane wykresy
+
+## Znane ograniczenia
+
+- Podgląd GUI pokazuje pierwszych 100 wierszy; operacje są wykonywane na całym zbiorze.
+- IQR jest jednowymiarową regułą statystyczną. Wartość oznaczona jako odstająca nie musi być błędem — wybór akcji należy do użytkownika.
+- Autodetekcja separatora opiera się na mechanizmie parsera Pythona Pandas; niejednoznaczne lub nieregularne pliki CSV mogą wymagać poprawienia przed wczytaniem.
+- GUI wymaga środowiska graficznego Tk. Test GUI pomija się, jeśli system testowy nie udostępnia Tk/display.
+- `create_dataset.py` może wymagać połączenia z internetem do pobrania źródłowego California Housing; do uruchomienia aplikacji używany jest już dołączony plik w `data/`.
 
 ## Autorzy
 
-Mykhailo Libet
+- Autor: Mykhailo Libet

@@ -1,0 +1,12 @@
+RAPORT ZMIAN (AUDIT LOG)
+Źródło: california_housing_projekt2.csv
+Aktualny rozmiar: 20620 wierszy x 10 kolumn
+------------------------------------------------------------
+[2026-12-07 21:09:36] Wczytanie CSV (plik=california_housing_projekt2.csv, wiersze=20840, kolumny=9) | przed: 20840, po: 20840, zmiana: +0
+[2026-12-07 21:09:36] Usunięcie pełnych duplikatów (subset=wszystkie kolumny) | przed: 20840, po: 20640, zmiana: -200
+[2026-12-07 21:09:36] Oznaczenie błędnych wartości liczbowych jako braki (kolumna=MedInc, oznaczono=6) | przed: 20640, po: 20640, zmiana: +0
+[2026-12-07 21:09:36] Oznaczenie błędnych wartości liczbowych jako braki (kolumna=HouseAge, oznaczono=6) | przed: 20640, po: 20640, zmiana: +0
+[2026-12-07 21:09:36] Imputacja braków (kolumna=MedInc, strategia=median, wartość=3.5357, uzupełniono=126) | przed: 20640, po: 20640, zmiana: +0
+[2026-12-07 21:09:36] Filtrowanie wg zakresu (kolumna=MedInc, min=0, max=None, usunięto=10) | przed: 20640, po: 20630, zmiana: -10
+[2026-12-07 21:09:36] Filtrowanie wg zakresu (kolumna=HouseAge, min=0, max=120, usunięto=10) | przed: 20630, po: 20620, zmiana: -10
+[2026-12-07 21:09:36] Oznaczenie outlierów (IQR) (kolumna=MedInc, k=1.5, wykryto=704, flaga=MedInc_outlier_iqr, uzasadnienie='Outliery pozostawiono do interpretacji; nie są automatycznie usuwane.') | przed: 20620, po: 20620, zmiana: +0

@@ -10,7 +10,11 @@ from src.session import DataSession
 def _numeric_series(df: pd.DataFrame, column: str, allow_constant: bool = False) -> pd.Series:
     if column not in df.columns:
         raise ValueError(f"Kolumna '{column}' nie istnieje w zbiorze danych.")
-    s = pd.to_numeric(df[column], errors="coerce").dropna()
+    values = pd.to_numeric(df[column], errors="coerce")
+    invalid = df[column].notna() & values.isna()
+    if invalid.any():
+        raise ValueError(f"Kolumna '{column}' zawiera niepoprawne wartości liczbowe.")
+    s = values.dropna()
     if s.empty:
         raise ValueError(f"Kolumna '{column}' nie zawiera poprawnych danych liczbowych.")
     if not allow_constant and s.nunique() <= 1:
@@ -34,16 +38,15 @@ def histogram_figure(session: DataSession, column: str, bins: int | str = "auto"
 
 
 def scatter_figure(session: DataSession, x_col: str, y_col: str, label_suffix: str = "") -> Figure:
+    if x_col not in session.current.columns or y_col not in session.current.columns:
+        raise ValueError("Wybierz istniejące kolumny dla obu osi wykresu punktowego.")
     if x_col == y_col:
         raise ValueError("Wybierz dwie różne kolumny dla osi X i Y na wykresie punktowym.")
-    df_num = pd.DataFrame({
-        "x": pd.to_numeric(session.current[x_col], errors="coerce"),
-        "y": pd.to_numeric(session.current[y_col], errors="coerce"),
-    }).dropna()
+    x_values = _numeric_series(session.current, x_col)
+    y_values = _numeric_series(session.current, y_col)
+    df_num = pd.concat([x_values.rename("x"), y_values.rename("y")], axis=1).dropna()
     if df_num.empty:
         raise ValueError(f"Brak wspólnych danych liczbowych dla '{x_col}' i '{y_col}'.")
-    if df_num["x"].nunique() <= 1 or df_num["y"].nunique() <= 1:
-        raise ValueError("Jedna ze zmiennych jest stała — wykres punktowy wymaga zmienności obu osi.")
 
     fig = Figure(figsize=(7, 4), dpi=100)
     ax = fig.add_subplot()
@@ -59,7 +62,7 @@ def scatter_figure(session: DataSession, x_col: str, y_col: str, label_suffix: s
 
 
 def boxplot_figure(session: DataSession, value_col: str, group_col: str | None = None, label_suffix: str = "") -> Figure:
-    val_s = pd.to_numeric(session.current[value_col], errors="coerce")
+    val_s = _numeric_series(session.current, value_col, allow_constant=True)
     fig = Figure(figsize=(7, 4), dpi=100)
     ax = fig.add_subplot()
     title_suffix = f" ({label_suffix})" if label_suffix else ""
@@ -92,13 +95,15 @@ def boxplot_figure(session: DataSession, value_col: str, group_col: str | None =
 def barplot_figure(session: DataSession, category_col: str, value_col: str | None = None, top_n: int = 10, label_suffix: str = "") -> Figure:
     if category_col not in session.current.columns:
         raise ValueError(f"Kolumna '{category_col}' nie istnieje.")
+    if top_n < 1:
+        raise ValueError("Liczba kategorii (top_n) musi być co najmniej równa 1.")
 
     fig = Figure(figsize=(7, 4), dpi=100)
     ax = fig.add_subplot()
     title_suffix = f" ({label_suffix})" if label_suffix else ""
 
     if value_col:
-        num_s = pd.to_numeric(session.current[value_col], errors="coerce")
+        num_s = _numeric_series(session.current, value_col, allow_constant=True)
         df_sub = pd.DataFrame({"cat": session.current[category_col], "val": num_s}).dropna()
         if df_sub.empty:
             raise ValueError(f"Brak poprawnych par dla '{category_col}' i '{value_col}'.")
@@ -142,3 +147,21 @@ def save_figure(fig: Figure, path: Path) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(path, dpi=150)
     plt.close(fig)
+
+
+def export_figure(fig: Figure, output_path: Path | str, close_after: bool = False) -> Path:
+    target = Path(output_path)
+    allowed_exts = {".png", ".pdf", ".svg"}
+    extension = target.suffix.lower()
+    if extension not in allowed_exts:
+        raise ValueError(f"Nieobsługiwany format wykresu '{extension}'. Dozwolone: PNG, PDF, SVG.")
+
+    target.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(target, dpi=150)
+    if close_after:
+        plt.close(fig)
+    return target
+
+
+def correlation_table(session: DataSession, method: str = "pearson") -> pd.DataFrame:
+    return correlation_matrix(session, method=method)
